@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HUST TeamTrack OS v4.0 — Quản trị Đội nhóm, KPI, Báo cáo Tối & AI</title>
+  <meta name="theme-color" content="#C8102E">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            hust: {
+              DEFAULT: '#C8102E',
+              dark: '#9E0C24',
+              soft: '#FEF2F2',
+              gold: '#F7C600'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Chart.js & Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100 antialiased selection:bg-hust/20 selection:text-hust">
+
+  <!-- ==================== PRINT-ONLY EXECUTIVE HEADER ==================== -->
+  <div id="printHeader" class="hidden items-center justify-between border-b-2 border-[#C8102E] pb-3 mb-5 px-2">
+    <div class="flex items-center gap-3">
+      <div id="printLogoSlot" class="w-9 h-[54px] shrink-0 rounded-[2px] overflow-hidden bg-white"></div>
+      <div>
+        <div class="text-sm font-extrabold text-[#C8102E] uppercase tracking-wide">Đại học Bách khoa Hà Nội (HUST)</div>
+        <div class="text-xs font-semibold text-slate-700">Báo cáo Quản trị Đội nhóm, KPI & Chuyển đổi số — HUST TeamTrack OS v4.0</div>
+      </div>
+    </div>
+    <div class="text-right text-xs text-slate-500 font-mono" id="printDateText"></div>
+  </div>
+
+  <!-- ==================== AUTH PORTAL (ĐĂNG NHẬP / ĐĂNG KÝ) ==================== -->
+  <div id="authPortal" class="min-h-screen auth-grid-bg flex items-center justify-center p-4 lg:p-8">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#111622] rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
+      <!-- Left Brand Showcase -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#9E0C24] via-[#C8102E] to-[#7F081B] text-white p-7 lg:p-8 flex flex-col justify-between gap-6">
+        <div class="space-y-5">
+          <div class="flex items-center gap-3.5">
+            <div id="authLogoSlot" class="w-11 h-[66px] shrink-0 rounded-[3px] overflow-hidden shadow-lg bg-white ring-2 ring-white/30"></div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Đội 4 Side 4 Future · HUST</div>
+              <div class="text-xl font-extrabold tracking-tight leading-tight">HUST TeamTrack OS</div>
+              <div class="text-[11px] font-mono text-white/75">v4.1 Enterprise · Kế thừa LifeTrack OS</div>
+            </div>
+          </div>
+          <p class="text-xs leading-relaxed text-white/90">
+            Nền tảng quản trị đội nhóm chuyên nghiệp tích hợp <strong>Giám sát Admin thời gian thực</strong>, <strong>Giao việc & Đánh giá KPI</strong>, <strong>Báo cáo Tối tự động thông báo Nhóm trưởng</strong>, <strong>Trợ lý AI Gemini 4 thiết kế sơ đồ</strong> và <strong>Chuẩn hóa lỗi chuyển đổi số</strong>.
+          </p>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i></span><span>Phân quyền Admin · Trưởng nhóm · Thành viên chặt chẽ</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-3.5 h-3.5 text-amber-300"></i></span><span>Báo cáo mỗi tối tự động báo chuông & thông báo Nhóm trưởng</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i></span><span>AI xử lý công việc, phân bổ tải & thiết kế sơ đồ 5 chế độ</span></div>
+            <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="database-zap" class="w-3.5 h-3.5 text-amber-300"></i></span><span>Tự động quét, sửa lỗi chuyển đổi số & di trú bản v3.2</span></div>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/15 text-[11px] text-white/80">
+          Đội trưởng: <strong class="text-amber-200">Dương Gia Nghĩa</strong> · Mật khẩu mặc định: <code class="px-1.5 py-0.5 rounded bg-black/25 font-mono text-amber-200">123456</code> · Mã Tham Gia Đội: <code class="px-1.5 py-0.5 rounded bg-black/25 font-mono text-amber-200">4 Side 4 Future</code>
+        </div>
+      </div>
+
+      <!-- Right Login/Register + Quick Demo Switcher -->
+      <div class="lg:col-span-7 p-6 lg:p-8 flex flex-col justify-between gap-5">
+        <div class="space-y-4">
+          <div class="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-2xl">
+            <button type="button" id="authTabLogin" onclick="TT.switchAuthMode('login')" class="flex-1 py-2.5 text-xs font-bold rounded-xl">Đăng nhập tài khoản</button>
+            <button type="button" id="authTabRegister" onclick="TT.switchAuthMode('register')" class="flex-1 py-2.5 text-xs font-bold rounded-xl">Lập tài khoản mới</button>
+          </div>
+
+          <div id="authErrorBox" class="hidden"></div>
+
+          <!-- Login Form -->
+          <form id="authLoginForm" onsubmit="TT.handleLoginSubmit(event)" class="space-y-3.5 text-xs">
+            <div>
+              <label class="font-semibold block mb-1">Tên đăng nhập hoặc Email</label>
+              <input id="loginUsername" type="text" autocomplete="username" required placeholder="VD: nghia, hoi, quang, vu hoặc email..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 focus:outline-none focus:border-hust">
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Mật khẩu</label>
+              <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu (mẫu: 123456)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 focus:outline-none focus:border-hust">
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-hust hover:bg-hust-dark text-white font-bold text-xs shadow-sm transition">Đăng nhập vào Hệ thống</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="authRegisterForm" onsubmit="TT.handleRegisterSubmit(event)" class="hidden space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Họ và tên *</label>
+                <input id="regName" type="text" required placeholder="VD: Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Tên đăng nhập *</label>
+                <input id="regUsername" type="text" required placeholder="VD: an_nv (không dấu)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Email</label>
+                <input id="regEmail" type="email" placeholder="an.nv@hust.edu.vn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Mật khẩu (≥6 ký tự) *</label>
+                <input id="regPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Phân nhóm (Squad)</label>
+                <select id="regSquad" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Vai trò đăng ký</label>
+                <select id="regRole" onchange="TT.toggleInviteCodeField()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                  <option value="member">Thành viên</option>
+                  <option value="leader">Trưởng nhóm</option>
+                  <option value="admin">Đội Trưởng / Quản trị Admin</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="font-semibold block mb-1">Chức danh / Chuyên môn</label>
+                <input id="regTitle" type="text" placeholder="VD: Kỹ sư Embedded / PCB" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <div id="regInviteWrap">
+                <label class="font-semibold block mb-1 text-hust">Mã Tham Gia Đội *</label>
+                <input id="regInviteCode" type="text" required placeholder="Nhập mã: 4 Side 4 Future" class="w-full px-3 py-2 rounded-xl border border-hust/40 bg-hust/5 font-mono">
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-hust hover:bg-hust-dark text-white font-bold text-xs shadow-sm transition">Tạo tài khoản & Tham gia đội</button>
+          </form>
+        </div>
+
+        <!-- Quick 1-Click Demo Role Switcher -->
+        <div class="pt-4 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold uppercase tracking-wider text-slate-400">Thành viên Đội 4 Side 4 Future (Đăng nhập nhanh)</span>
+            <span class="font-mono text-slate-400">Pass: 123456</span>
+          </div>
+          <div id="authDemoAccounts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileBackdrop" onclick="TT.toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white dark:bg-[#111622] border-r border-slate-200 dark:border-white/10 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Header -->
+      <div class="px-4 py-3 flex items-center justify-between border-b border-slate-200 dark:border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="sidebarLogoSlot" class="w-8 h-12 shrink-0 rounded-[2px] overflow-hidden shadow-xs bg-white ring-1 ring-slate-200 dark:ring-white/10"></div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold text-hust dark:text-red-400 uppercase tracking-tight truncate">HUST TeamTrack OS</div>
+            <div id="sidebarTeamName" class="text-xs font-bold text-slate-900 dark:text-white leading-tight mt-0.5 truncate">Đội 4 Side 4 Future</div>
+            <div class="text-[10px] font-mono text-slate-400 mt-0.5">v4.0 · AI & KPI Suite</div>
+          </div>
+        </div>
+        <button onclick="TT.toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Grouped Role-Aware Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <!-- Team Management Section (Admin / Leader) -->
+        <div class="boss-only-nav space-y-1">
+          <div class="px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Quản trị Đội nhóm</div>
+          <button onclick="TT.switchTab('admin')" data-tab="admin" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span>Giám sát Admin & TK</span></span></button>
+          <button onclick="TT.switchTab('delegate')" data-tab="delegate" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="send" class="w-4 h-4 shrink-0"></i><span>Giao việc & AI Phân bổ</span></span></button>
+        </div>
+
+        <!-- Collaboration & Evening Reports -->
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Hợp tác & Báo cáo</div>
+          <button onclick="TT.switchTab('reports')" data-tab="reports" class="nav-btn">
+            <span class="flex items-center gap-2.5"><i data-lucide="moon-star" class="w-4 h-4 shrink-0"></i><span>Báo cáo Tối</span></span>
+            <span id="navReportsBadge" class="hidden px-1.5 py-0.5 rounded-full bg-hust text-white text-[10px] font-mono font-bold">0</span>
+          </button>
+          <button onclick="TT.switchTab('kpi')" data-tab="kpi" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="trophy" class="w-4 h-4 shrink-0"></i><span>Bảng Đánh giá KPI</span></span></button>
+          <button onclick="TT.switchTab('teamhub')" data-tab="teamhub" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span>Thông tin Linh động & CĐS</span></span></button>
+        </div>
+
+        <!-- Personal Workspace (Inherited from HUST LifeTrack OS) -->
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Không gian Cá nhân</div>
+          <button onclick="TT.switchTab('dashboard')" data-tab="dashboard" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Tổng quan cá nhân</span></span></button>
+          <button onclick="TT.switchTab('plan')" data-tab="plan" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span>Kế hoạch Ngày</span></span></button>
+          <button onclick="TT.switchTab('timer')" data-tab="timer" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="timer" class="w-4 h-4 shrink-0"></i><span>Trung tâm Bấm giờ</span></span></button>
+          <button onclick="TT.switchTab('okr')" data-tab="okr" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="target" class="w-4 h-4 shrink-0"></i><span>Mục tiêu OKR</span></span></button>
+          <button onclick="TT.switchTab('diagram')" data-tab="diagram" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="network" class="w-4 h-4 shrink-0"></i><span>Studio Sơ đồ AI</span></span></button>
+          <button onclick="TT.switchTab('review')" data-tab="review" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i><span>Đánh giá 5 Trụ cột</span></span></button>
+          <button onclick="TT.switchTab('analytics')" data-tab="analytics" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>Phân tích 14 ngày</span></span></button>
+          <button onclick="TT.switchTab('settings')" data-tab="settings" class="nav-btn"><span class="flex items-center gap-2.5"><i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>AI, Nhắc nhở & Thiết lập</span></span></button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer: User Account Card -->
+      <div class="p-3 border-t border-slate-200 dark:border-white/10 space-y-2">
+        <div id="sidebarUserCard"></div>
+        <button onclick="TT.openSpotlight()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-slate-700 dark:text-slate-200 transition">
+          <span class="flex items-center gap-2 text-xs font-semibold"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-hust"></i>Trợ lý AI Ra lệnh</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-slate-500">Ctrl+K</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- View-As Impersonation Banner -->
+      <div id="viewAsBanner" class="hidden bg-hust text-white px-4 lg:px-6 py-2 flex items-center justify-between gap-2 flex-wrap"></div>
+
+      <!-- Sticky Topbar -->
+      <header class="sticky top-0 z-30 bg-white/85 dark:bg-[#111622]/85 backdrop-blur-md border-b border-slate-200 dark:border-white/10 px-4 lg:px-6 py-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <button onclick="TT.toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"><i data-lucide="menu" class="w-5 h-5"></i></button>
+            <div id="mobileLogoSlot" class="w-6 h-9 lg:hidden shrink-0 rounded-[2px] overflow-hidden bg-white"></div>
+            <div class="flex items-center bg-slate-100 dark:bg-white/5 rounded-xl p-1 gap-0.5">
+              <button onclick="TT.shiftDate(-1)" title="Hôm qua" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button onclick="TT.goToday()" class="px-2 py-1 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition hidden sm:inline">Hôm nay</button>
+              <input type="date" id="globalDatePicker" onchange="TT.setCurrentDate(this.value)" class="bg-transparent text-xs font-mono font-semibold text-slate-800 dark:text-slate-100 px-1.5 py-1 rounded-lg focus:outline-none cursor-pointer">
+              <button onclick="TT.shiftDate(1)" title="Ngày mai" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Global Live Timer Pill -->
+            <div id="globalTimerPill" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-hust/10 dark:bg-hust/20 border border-hust/30 text-hust dark:text-red-300">
+              <span class="w-2 h-2 rounded-full bg-hust animate-pulse-soft"></span>
+              <span id="pillModeBadge" class="text-[10px] font-bold uppercase hidden sm:inline">POMO</span>
+              <span id="pillTime" class="text-xs font-mono font-bold tabular-nums">25:00</span>
+              <span id="pillTaskName" class="text-xs font-medium max-w-[110px] truncate hidden md:inline"></span>
+              <button onclick="TT.toggleActiveTimer()" class="p-1 rounded-full hover:bg-hust/20"><i id="pillToggleIcon" data-lucide="pause" class="w-3.5 h-3.5"></i></button>
+              <button onclick="TT.stopActiveTimer(true)" class="p-1 rounded-full hover:bg-hust/20"><i data-lucide="square" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <!-- Real-time Notification Bell -->
+            <button onclick="TT.toggleNotifDrawer()" title="Thông báo & Báo cáo tối" class="relative p-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 transition">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notifUnreadBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-hust text-white text-[10px] font-mono font-bold flex items-center justify-center animate-badge-pop">0</span>
+            </button>
+
+            <button onclick="TT.openSpotlight()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-semibold shadow-xs transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">AI Copilot</span>
+              <kbd class="hidden md:inline px-1 bg-white/20 rounded text-[10px] font-mono">Ctrl+K</kbd>
+            </button>
+
+            <button onclick="TT.toggleTheme()" title="Chế độ Sáng/Tối" class="p-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 transition">
+              <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== TAB A: ADMIN COMMAND CENTER ==================== -->
+        <section id="tab-admin" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Trung tâm Quản trị Admin & Giám sát Đội nhóm</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Theo dõi tiến độ trực tiếp từng tài khoản, trạng thái bấm giờ, báo cáo tối và phân quyền thành viên.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="TT.runAdminAiBrief()" id="btnAdmAiBrief" class="px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI Phân tích Toàn đội & Đề xuất Điều phối
+              </button>
+              <button onclick="TT.openCreateAccountModal()" class="px-3.5 py-2 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>Tạo tài khoản mới
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Executive Team Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Tiến độ TB toàn đội</span><i data-lucide="activity" class="w-4 h-4 text-hust"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="admTeamProg" class="text-2xl font-bold font-mono">0%</span><span id="admTeamMembers" class="text-xs text-slate-500">0 TK</span></div>
+              <div class="mt-3 h-1.5 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden"><div id="admTeamProgBar" class="h-full bg-hust rounded-full" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>KPI Trung bình (7 ngày)</span><i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="admTeamKpi" class="text-2xl font-bold font-mono">0</span><span class="text-xs text-slate-500">/ 100 điểm</span></div>
+              <div id="admTeamKpiGrade" class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">—</div>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Báo cáo Tối hôm nay</span><i data-lucide="moon-star" class="w-4 h-4 text-blue-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="admReportRatio" class="text-2xl font-bold font-mono">0/0</span><span id="admReportPending" class="text-xs text-amber-600 font-semibold">0 chờ duyệt</span></div>
+              <button onclick="TT.switchTab('reports')" class="mt-2 text-xs font-semibold text-hust hover:underline">Mở bảng duyệt báo cáo →</button>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Cảnh báo Rủi ro & Trễ hạn</span><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="admRisksCount" class="text-2xl font-bold font-mono text-rose-600">0</span><span class="text-xs text-slate-500">mục cần xử lý</span></div>
+              <div id="admRisksSub" class="mt-2 text-xs text-slate-500">—</div>
+            </div>
+          </div>
+
+          <!-- AI Executive Brief Output -->
+          <div id="admAiBriefBox" class="hidden bg-white dark:bg-[#111622] rounded-2xl p-5 border border-hust/30 shadow-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-hust flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i>Báo cáo Điều hành từ Trợ lý AI</h3>
+              <button onclick="document.getElementById('admAiBriefBox').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-600">Ẩn</button>
+            </div>
+            <div id="admAiBriefText" class="text-xs leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-200"></div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#111622] p-3.5 rounded-2xl border border-slate-200 dark:border-white/10">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input id="admSearchInput" oninput="TT.renderAdminDashboard()" type="text" placeholder="Tìm theo tên, @username, nhóm..." class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs min-w-[200px]">
+              <select id="admSquadFilter" onchange="TT.renderAdminDashboard()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium">
+                <option value="all">Tất cả phân nhóm (Squad)</option>
+              </select>
+            </div>
+            <button onclick="TT.handleNudgeMissing()" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100 transition">Nhắc người chưa báo cáo tối</button>
+          </div>
+
+          <!-- Live Member Monitoring Cards -->
+          <div id="admMemberGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <!-- Account Management & RBAC Table -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-hust"></i>Quản lý Tài khoản & Phân quyền (RBAC)</h2>
+              <button onclick="TT.openCreateAccountModal()" class="text-xs font-semibold text-hust hover:underline">+ Thêm tài khoản</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr>
+                    <th class="py-2 pr-3">Tài khoản</th>
+                    <th class="py-2 pr-3">Phân nhóm</th>
+                    <th class="py-2 pr-3">Vai trò</th>
+                    <th class="py-2 pr-3">Trạng thái</th>
+                    <th class="py-2 text-right">Thao tác quản trị</th>
+                  </tr>
+                </thead>
+                <tbody id="admAccountsBody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB B: TASK DELEGATION & AI CONVERTER ==================== -->
+        <section id="tab-delegate" class="tab-panel hidden space-y-6">
+          <div>
+            <h1 class="text-xl font-bold tracking-tight">Trung tâm Giao việc & AI Phân bổ Công việc</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Trưởng nhóm giao việc kèm tiêu chí nghiệm thu, theo dõi tiến độ, duyệt sản phẩm hoặc dùng AI tách đầu việc từ tin nhắn.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Manual Multi-Assignee Delegation Form -->
+            <form onsubmit="TT.submitDelegateForm(event)" class="lg:col-span-6 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-3.5 text-xs">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="send" class="w-4 h-4 text-hust"></i>Giao việc trực tiếp cho Thành viên</h2>
+              <div>
+                <label class="font-semibold block mb-1.5">Chọn thành viên nhận việc (có thể chọn nhiều) *</label>
+                <div id="delAssigneesWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Tiêu đề công việc *</label>
+                <input id="delTitle" type="text" required placeholder="VD: Hoàn thiện Layout PCB nguồn Buck & kiểm tra DRC" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="font-semibold block mb-1">Danh mục</label>
+                  <select id="delCat" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                    <option value="work">Dự án / KT</option>
+                    <option value="ops">Vận hành</option>
+                    <option value="study">Nghiên cứu</option>
+                    <option value="lang">Tài liệu</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Trọng số (1–5)</label>
+                  <input id="delWeight" type="number" min="1" max="5" value="4" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Dự kiến (VD: 1h30p)</label>
+                  <input id="delEst" type="text" value="90p" placeholder="90p hoặc 1,5h" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Hạn chót</label>
+                  <input id="delDeadline" type="date" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="font-semibold block mb-1">Liên kết OKR Đội</label>
+                  <select id="delOkrId" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Sản phẩm đầu ra (Deliverable)</label>
+                  <input id="delDeliverable" type="text" placeholder="VD: File Gerber sạch DRC + ảnh chụp" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                </div>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Tiêu chí nghiệm thu (mỗi dòng 1 ý)</label>
+                <textarea id="delCriteria" rows="3" placeholder="Kiểm tra đúng footprint&#10;Chạy DRC 0 lỗi&#10;Đẩy file lên kho chung" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Ghi chú chỉ đạo của Trưởng nhóm</label>
+                <input id="delNote" type="text" placeholder="VD: Phối hợp với Vũ khớp lỗ vít M2 trước 16h" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-hust hover:bg-hust-dark text-white font-bold text-xs shadow-xs transition">Giao việc & Gửi Thông báo ngay</button>
+            </form>
+
+            <!-- Right: AI Raw Text -> Structured Tasks Converter -->
+            <div class="lg:col-span-6 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col justify-between gap-4 text-xs">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-hust"></i>AI Chuyển đổi Ghi chú Họp / Zalo → Công việc</h2>
+                  <span class="px-2 py-0.5 rounded-md bg-hust/10 text-hust text-[10px] font-bold">Chống lỗi CĐS</span>
+                </div>
+                <p class="text-slate-500 leading-relaxed">Dán nhanh ghi chú cuộc họp hoặc tin nhắn giao việc rời rạc (có lẫn định dạng <code>1,5h</code>, <code>90p</code>, tên người) — AI sẽ tự động chuẩn hóa số liệu, nhận diện thành viên phụ trách và tách tiêu chí nghiệm thu.</p>
+                <textarea id="aiRawTaskInput" rows="6" placeholder="Ví dụ:&#10;- Hợi hoàn thiện layout mạch cầu H DRV8833 gấp 1,5h&#10;- Quang tối ưu bộ lọc nhiễu 4 cảm biến IR 90 phút ưu tiên cao&#10;- Vũ sửa lỗ vít M2 khung gá cảm biến 1h&#10;- Nghĩa tổng hợp KPI tuần và duyệt báo cáo tối 45p" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 leading-relaxed"></textarea>
+                <button onclick="TT.runAiRawToTasks()" id="btnAiParseTasks" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold flex items-center justify-center gap-1.5 hover:opacity-90 transition">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI Chuyển đổi thành Đầu việc
+                </button>
+                <div id="aiParsedTasksPreview" class="hidden p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-hust/25 space-y-2"></div>
+              </div>
+              <div class="p-3 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-500/20 text-[11px] text-blue-800 dark:text-blue-200">
+                <strong>Mẹo chuyên nghiệp:</strong> Bạn cũng có thể bấm <kbd class="px-1 py-0.5 bg-white dark:bg-slate-800 rounded font-mono">Ctrl+K</kbd> ở bất kỳ trang nào và gõ <em>"Giao việc vẽ mạch nguồn cho Hợi hạn ngày mai trọng số 5"</em>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Delegated Tasks Monitoring Board -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold">Theo dõi & Nghiệm thu Công việc Toàn đội</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="delFilterMember" onchange="TT.renderDelegationCenter()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs"></select>
+                <select id="delFilterStatus" onchange="TT.renderDelegationCenter()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs">
+                  <option value="all">Mọi trạng thái</option>
+                  <option value="assigned">Mới giao</option>
+                  <option value="in_progress">Đang làm</option>
+                  <option value="review">Chờ duyệt</option>
+                  <option value="revision">Cần chỉnh sửa</option>
+                  <option value="approved">Đã nghiệm thu</option>
+                  <option value="overdue">Quá hạn</option>
+                </select>
+              </div>
+            </div>
+            <div id="delegatedBoardList" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB C: EVENING REPORTS & NOTIFICATIONS ==================== -->
+        <section id="tab-reports" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Báo cáo Cuối ngày & Thông báo Nhóm trưởng</h1>
+              <p id="repDeadlineText" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="TT.runAiEveningSummary()" id="btnAiRepSummary" class="boss-only-nav px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI Tóm tắt Báo cáo Tối
+              </button>
+              <button onclick="TT.printPDFReport()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i>In Báo cáo</button>
+            </div>
+          </div>
+
+          <!-- Leader Missing Reports Strip -->
+          <div id="repMissingPanel" class="hidden bg-white dark:bg-[#111622] rounded-2xl p-4 border border-amber-200 dark:border-amber-500/30 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5"><i data-lucide="bell-ring" class="w-4 h-4"></i>Kiểm soát nộp Báo cáo Tối hôm nay</h2>
+              <button id="btnNudgeAllMissing" onclick="TT.handleNudgeMissing()" class="px-3 py-1 rounded-lg bg-hust text-white text-xs font-semibold">Gửi thông báo nhắc tất cả người chưa nộp</button>
+            </div>
+            <div id="repMissingList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- AI Executive Summary Output -->
+          <div id="repAiSummaryBox" class="hidden bg-white dark:bg-[#111622] rounded-2xl p-5 border border-hust/30 space-y-2">
+            <h3 class="text-sm font-bold text-hust flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i>Tổng hợp Báo cáo Tối Toàn đội (AI)</h3>
+            <div id="repAiSummaryText" class="text-xs leading-relaxed whitespace-pre-line"></div>
+          </div>
+
+          <!-- Member Evening Report Form -->
+          <form onsubmit="TT.handleSubmitEveningReport(event)" class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="moon-star" class="w-4 h-4 text-hust"></i>Gửi Báo cáo Tối cho Nhóm trưởng</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Khi bấm gửi, hệ thống tự động đính kèm số liệu tiến độ & KPI hôm nay và báo chuông ngay tới Nhóm trưởng / Admin.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="repMyStatusBadge"></span>
+                <button type="button" onclick="TT.autoFillEveningReport()" class="px-3 py-1.5 rounded-xl border border-hust/30 text-hust hover:bg-hust/10 font-semibold">Tự điền từ Kế hoạch</button>
+              </div>
+            </div>
+
+            <div id="repAutoSnapshot" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div>
+                <label class="font-semibold block mb-1">1. Kết quả công việc hoàn thành hôm nay *</label>
+                <textarea id="repDoneSummary" rows="3" required placeholder="Ghi rõ các đầu việc đã hoàn thành, tỷ lệ % và sản phẩm đạt được..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">2. Điểm nghẽn / Khó khăn cần Nhóm trưởng hỗ trợ</label>
+                <textarea id="repBlockers" rows="3" placeholder="Nếu không có ghi 'Không có'. Nếu đang kẹt lỗi kỹ thuật hãy chọn mức Khẩn cấp..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea>
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">3. Kế hoạch ưu tiên ngày mai</label>
+                <textarea id="repTomorrowPlan" rows="2" placeholder="Việc số 1 sẽ triển khai vào sáng mai..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea>
+              </div>
+              <div class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="font-semibold block mb-1">Mức độ Điểm nghẽn</label>
+                    <select id="repUrgency" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                      <option value="low">Ổn định / Không kẹt</option>
+                      <option value="medium">Trung bình (Cần lưu ý)</option>
+                      <option value="high">Khẩn cấp (Báo ngay Nhóm trưởng!)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="font-semibold block mb-1">Năng lượng / Trạng thái</label>
+                    <select id="repMood" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                      <option value="high">🔥 Rất tốt / Sung sức</option>
+                      <option value="good">😊 Ổn định</option>
+                      <option value="tired">😓 Hơi mệt</option>
+                      <option value="stressed">🚨 Quá tải / Áp lực</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="font-semibold block mb-1">Link Minh chứng (GitHub / Drive / Ảnh kết quả)</label>
+                  <input id="repEvidenceLink" type="text" placeholder="VD: github.com/... hoặc drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-hust hover:bg-hust-dark text-white font-bold flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="send" class="w-4 h-4"></i>Gửi Báo cáo Tối & Thông báo Nhóm trưởng
+              </button>
+            </div>
+          </form>
+
+          <!-- Reports Feed & Leader Approval -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold">Nhật ký Báo cáo Tối & Phản hồi Nhóm trưởng</h2>
+              <select id="repFilterScope" onchange="TT.renderEveningReportsTab()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622] text-xs font-medium">
+                <option value="all">Tất cả báo cáo gần đây</option>
+                <option value="today">Chỉ ngày đang chọn</option>
+                <option value="pending">Đang chờ nhóm trưởng duyệt</option>
+                <option value="urgent">Có điểm nghẽn khẩn cấp</option>
+              </select>
+            </div>
+            <div id="repFeedList" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB D: KPI EVALUATION & LEADERBOARD ==================== -->
+        <section id="tab-kpi" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Hệ thống Đánh giá KPI & Xếp hạng Đội nhóm</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tính điểm khách quan đa chiều (Tiến độ trọng số, Đúng hạn/Chất lượng, Báo cáo tối, Giờ tập trung, 5 Trụ cột) + điều chỉnh của Trưởng nhóm.</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button onclick="TT.exportTeamKpiCSV()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>Xuất KPI CSV</button>
+              <button onclick="TT.printPDFReport()" class="px-3 py-2 rounded-xl bg-hust text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i>In Bảng KPI</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10">
+              <h2 class="text-sm font-bold mb-3">So sánh KPI 7 ngày & Tiến độ hôm nay theo Thành viên</h2>
+              <div class="h-64"><canvas id="kpiTeamChart"></canvas></div>
+            </div>
+            <div class="lg:col-span-4 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold">Trọng số Công thức KPI</h2>
+                <button onclick="TT.normalizeKpiWeights()" class="boss-only-nav text-[11px] font-semibold text-hust hover:underline">Chuẩn hóa 100%</button>
+              </div>
+              <div id="kpiWeightsWrap" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-3">
+            <h2 class="text-sm font-bold">Bảng Xếp hạng & Chi tiết Cấu phần KPI</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr>
+                    <th class="py-2 pr-2 text-center">Hạng</th>
+                    <th class="py-2 pr-3">Thành viên</th>
+                    <th class="py-2 pr-2">Tiến độ</th>
+                    <th class="py-2 pr-2">Đúng hạn/CL</th>
+                    <th class="py-2 pr-2">Báo cáo 7N</th>
+                    <th class="py-2 pr-2">Tập trung</th>
+                    <th class="py-2 pr-2">Thưởng/Phạt</th>
+                    <th class="py-2 pr-2">KPI 7N</th>
+                    <th class="py-2 pr-2">Loại</th>
+                    <th class="py-2 text-right">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="kpiLeaderboardBody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB E: FLEXIBLE TEAM HUB & DIGITAL HEALTH ==================== -->
+        <section id="tab-teamhub" class="tab-panel hidden space-y-6">
+          <div>
+            <h1 class="text-xl font-bold tracking-tight">Trung tâm Thông tin Linh động & Xử lý Lỗi Chuyển đổi số</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tùy biến không giới hạn trường thông tin quản lý thành viên, bảng tin đội, kho tài nguyên và bộ kiểm tra toàn vẹn dữ liệu số.</p>
+          </div>
+
+          <!-- Digital Transformation Health & Error Remediation Card -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-4">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-white/5 text-center min-w-[90px]">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Điểm CĐS</div>
+                  <div id="digitalHealthScore" class="text-2xl font-extrabold font-mono text-emerald-600">100/100</div>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="database-zap" class="w-4 h-4 text-hust"></i>Bộ Quét & Khắc phục Lỗi Chuyển đổi số</h2>
+                  <p id="digitalHealthStats" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="TT.runAutoFixDigitalErrors()" class="px-3.5 py-2 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i>Tự động Sửa lỗi CĐS</button>
+                <button onclick="TT.triggerLegacyBrowserMigration()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-xs font-semibold">Di trú LifeTrack v3.2</button>
+                <label class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-xs font-semibold cursor-pointer">
+                  Nhập việc CSV/Excel
+                  <input type="file" accept=".csv,.txt" onchange="TT.handleCsvTaskImport(event)" class="hidden">
+                </label>
+                <button onclick="TT.exportTeamSyncBundle()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 text-xs font-semibold">Xuất gói Đồng bộ</button>
+                <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                  Hợp nhất gói Đồng bộ
+                  <input type="file" accept=".json" onchange="TT.importTeamSyncBundle(event)" class="hidden">
+                </label>
+              </div>
+            </div>
+            <div id="digitalHealthIssues" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Flexible Member Custom Fields Matrix -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="table-properties" class="w-4 h-4 text-hust"></i>Ma trận Thông tin Thành viên Linh động</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Trưởng nhóm có thể tự tạo thêm cột thông tin bất kỳ (VD: Kỹ năng, Lịch thi, Thiết bị mượn, Link GitHub...) và sửa trực tiếp trên bảng.</p>
+              </div>
+              <div class="boss-only-nav flex items-center gap-2">
+                <input id="newCustomFieldLabel" type="text" placeholder="Tên cột thông tin mới..." class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs">
+                <button onclick="TT.addCustomField()" class="px-3 py-1.5 rounded-xl bg-hust text-white text-xs font-semibold">+ Thêm cột</button>
+              </div>
+            </div>
+            <div id="hubCustomFieldTags" class="flex flex-wrap gap-1.5"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead id="hubFlexMatrixHead" class="border-b border-slate-200 dark:border-white/10 text-slate-500"></thead>
+                <tbody id="hubFlexMatrixBody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Announcements + Shared Resources -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="megaphone" class="w-4 h-4 text-hust"></i>Bảng tin & Thông báo Đội nhóm</h2>
+              <div class="boss-only-nav space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-white/5 text-xs">
+                <div class="flex gap-2">
+                  <input id="annTitle" type="text" placeholder="Tiêu đề thông báo..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622]">
+                  <select id="annTag" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622]">
+                    <option>Quy định nhóm</option><option>Kỹ thuật</option><option>Lịch họp</option><option>Khẩn cấp</option>
+                  </select>
+                </div>
+                <textarea id="annContent" rows="2" placeholder="Nội dung thông báo gửi toàn đội..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622]"></textarea>
+                <div class="flex items-center justify-between">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input id="annPinned" type="checkbox" class="accent-[#C8102E]"> Ghim lên đầu</label>
+                  <button onclick="TT.addAnnouncement()" class="px-3 py-1.5 rounded-lg bg-hust text-white font-semibold">Đăng bảng tin</button>
+                </div>
+              </div>
+              <div id="hubAnnouncementsList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="folder-git-2" class="w-4 h-4 text-hust"></i>Kho Tài nguyên & Liên kết Chung</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <input id="resTitle" type="text" placeholder="Tên tài liệu / Link Git / Drive..." class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                  <input id="resUrl" type="text" placeholder="https://..." class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                  <input id="resCat" type="text" placeholder="Phân loại (VD: CAD, Code)" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                  <div class="flex gap-2">
+                    <input id="resNote" type="text" placeholder="Ghi chú ngắn..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                    <button onclick="TT.addResource()" class="px-3 py-1.5 rounded-lg bg-hust text-white font-semibold shrink-0">Lưu</button>
+                  </div>
+                </div>
+                <div id="hubResourcesList" class="space-y-2"></div>
+              </div>
+
+              <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-2">
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-hust"></i>Nhật ký Kiểm toán Hệ thống (Audit Log)</h2>
+                <div id="hubAuditLogList" class="max-h-48 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 1: PERSONAL DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Tổng quan Hiệu suất Cá nhân</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" id="dashDateSubtitle"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dashAvailabilitySelect" onchange="TT.updateMyAvailability(this.value)" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622] text-xs font-semibold">
+                <option value="available">🟢 Sẵn sàng nhận việc</option>
+                <option value="focus">🔴 Đang tập trung sâu</option>
+                <option value="lab">🔵 Đang thực hành / Lab</option>
+                <option value="busy">🟡 Bận lịch học / Thi</option>
+                <option value="blocked">🚨 Đang kẹt lỗi (Cần hỗ trợ)</option>
+                <option value="leave">⚪ Xin nghỉ phép</option>
+              </select>
+              <button onclick="TT.switchTab('plan'); TT.openTaskModal();" class="px-3 py-2 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Thêm việc mới</button>
+            </div>
+          </div>
+
+          <div id="dashEveningBanner" class="hidden rounded-2xl p-3.5 border border-hust/30 bg-hust/[0.06] flex flex-wrap items-center justify-between gap-3"></div>
+          <div id="balanceAlertBanner" class="hidden"></div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Tiến độ trọng số hôm nay</span><i data-lucide="trending-up" class="w-4 h-4 text-hust"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiProgress" class="text-2xl font-bold font-mono tabular-nums">0%</span><span id="kpiTaskCount" class="text-xs text-slate-500">0/0 việc</span></div>
+              <div class="mt-3 h-1.5 w-full bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden"><div id="kpiProgressBar" class="h-full bg-hust rounded-full transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Thời gian tập trung</span><i data-lucide="clock" class="w-4 h-4 text-blue-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiFocus" class="text-2xl font-bold font-mono tabular-nums">0h 00m</span><span id="kpiFocusTarget" class="text-xs text-slate-500">/ 6h mục tiêu</span></div>
+              <div class="mt-3 h-1.5 w-full bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden"><div id="kpiFocusBar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Điểm KPI hôm nay</span><i data-lucide="award" class="w-4 h-4 text-emerald-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiScore" class="text-2xl font-bold font-mono tabular-nums">0</span><span class="text-xs text-slate-500">/ 100 điểm</span></div>
+              <div id="kpiScoreRank" class="mt-2.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">Đang cập nhật</div>
+            </div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 shadow-xs">
+              <div class="flex items-center justify-between text-xs text-slate-500"><span>Chuỗi chuyên cần (Streak)</span><i data-lucide="flame" class="w-4 h-4 text-amber-500"></i></div>
+              <div class="mt-2 flex items-baseline gap-2"><span id="kpiStreak" class="text-2xl font-bold font-mono tabular-nums">0</span><span class="text-xs text-slate-500">ngày liên tiếp</span></div>
+              <div class="mt-2.5 text-xs text-slate-500">Duy trì ≥ 60% tiến độ mỗi ngày</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-hust"></i>Việc ưu tiên hôm nay</h2>
+                <button onclick="TT.switchTab('plan')" class="text-xs font-semibold text-hust hover:underline">Xem tất cả →</button>
+              </div>
+              <div id="dashPriorityTasks" class="space-y-3 flex-1"></div>
+            </div>
+            <div class="lg:col-span-5 space-y-6">
+              <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10">
+                <div class="flex items-center justify-between mb-3"><h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-hust"></i>Xu hướng 7 ngày gần nhất</h2></div>
+                <div class="h-48"><canvas id="dashTrendChart"></canvas></div>
+              </div>
+              <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="network" class="w-4 h-4 text-hust"></i>Sơ đồ Chuyên môn hôm nay</h2>
+                  <button onclick="TT.switchTab('diagram')" class="text-xs font-semibold text-hust hover:underline">Mở Studio →</button>
+                </div>
+                <div id="dashDiagramPreview" class="text-xs text-slate-600 dark:text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-hust"></i>Tóm tắt Mục tiêu OKR Đội nhóm & Cá nhân</h2>
+              <button onclick="TT.switchTab('okr')" class="text-xs font-semibold text-hust hover:underline">Quản lý OKR →</button>
+            </div>
+            <div id="dashOkrSummary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: DAILY PLAN ==================== -->
+        <section id="tab-plan" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Kế hoạch Ngày & Tiêu chí Nghiệm thu</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tick từng tiêu chí để đồng bộ % tiến độ tự động, bấm giờ tập trung và gửi duyệt cho Nhóm trưởng.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="TT.copyTasksFromYesterday()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Chép hôm qua</button>
+              <select onchange="TT.applyDayTemplate(this.value); this.value='';" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622] text-xs font-semibold cursor-pointer">
+                <option value="">+ Mẫu lịch trình...</option>
+                <option value="team_sprint">Ngày Sprint Đội nhóm chuẩn</option>
+                <option value="hust_lab">Ngày học & Lab Bách khoa</option>
+                <option value="pcb_code">Ngày đồ án PCB & Code nhúng</option>
+                <option value="exam_sprint">Ngày ôn thi nước rút</option>
+              </select>
+              <button onclick="TT.openTaskModal()" class="px-3.5 py-2 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Thêm công việc</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-3.5 border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filterSource" onchange="TT.renderPlan()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium">
+                <option value="all">Tất cả nguồn việc</option>
+                <option value="delegated">Trưởng nhóm giao</option>
+                <option value="self">Tự lập kế hoạch</option>
+              </select>
+              <select id="filterCategory" onchange="TT.renderPlan()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium">
+                <option value="all">Tất cả danh mục</option>
+                <option value="work">Dự án / Kỹ thuật</option>
+                <option value="study">Học tập / Nghiên cứu</option>
+                <option value="ops">Vận hành / Quản lý</option>
+                <option value="lang">Ngoại ngữ / Tài liệu</option>
+                <option value="health">Sức khỏe / Cá nhân</option>
+              </select>
+              <select id="filterPriority" onchange="TT.renderPlan()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium">
+                <option value="all">Mọi mức ưu tiên</option>
+                <option value="high">Cao (W4–5)</option>
+                <option value="mid">Trung bình (W3)</option>
+                <option value="low">Thấp (W1–2)</option>
+              </select>
+            </div>
+            <div class="flex items-center bg-slate-100 dark:bg-white/5 p-1 rounded-xl">
+              <button onclick="TT.setPlanView('list')" id="btnViewList" class="px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="list" class="w-3.5 h-3.5"></i>Danh sách</button>
+              <button onclick="TT.setPlanView('kanban')" id="btnViewKanban" class="px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5"><i data-lucide="kanban" class="w-3.5 h-3.5"></i>Kanban</button>
+            </div>
+          </div>
+          <div id="planContainer"></div>
+        </section>
+
+        <!-- ==================== TAB 3: TIMER CENTER ==================== -->
+        <section id="tab-timer" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Trung tâm Bấm giờ Chuyên sâu (Chuẩn Thời gian thực)</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tính theo mốc thời gian thực Date.now() không trôi khi ẩn tab và tự cập nhật trạng thái tập trung cho Trưởng nhóm.</p>
+            </div>
+            <button onclick="TT.playChime()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 w-fit"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-hust"></i>Thử chuông</button>
+          </div>
+          <div class="flex flex-wrap gap-2 bg-white dark:bg-[#111622] p-1.5 rounded-2xl border border-slate-200 dark:border-white/10 w-fit">
+            <button onclick="TT.switchTimerMode('pomo')" data-tmode="pomo" class="tmode-btn px-4 py-2 rounded-xl text-xs font-semibold">Pomodoro Focus</button>
+            <button onclick="TT.switchTimerMode('stopwatch')" data-tmode="stopwatch" class="tmode-btn px-4 py-2 rounded-xl text-xs font-semibold">Đếm xuôi & Chặng</button>
+            <button onclick="TT.switchTimerMode('countdown')" data-tmode="countdown" class="tmode-btn px-4 py-2 rounded-xl text-xs font-semibold">Đếm ngược Sprint</button>
+            <button onclick="TT.switchTimerMode('log')" data-tmode="log" class="tmode-btn px-4 py-2 rounded-xl text-xs font-semibold">Nhật ký Phiên</button>
+          </div>
+          <div id="timerTaskBar" class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center gap-3">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0 flex items-center gap-1.5"><i data-lucide="link" class="w-3.5 h-3.5 text-hust"></i>Gắn công việc:</label>
+            <select id="timerTaskSelect" onchange="TT.timer.linkedTaskId = this.value; TT.updateGlobalPill();" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-medium"></select>
+          </div>
+
+          <div id="tpanel-pomo" class="tpanel bg-white dark:bg-[#111622] rounded-2xl p-6 border border-slate-200 dark:border-white/10 flex flex-col items-center">
+            <div class="flex flex-wrap justify-center gap-2 mb-5">
+              <button onclick="TT.setPomoPreset(25,5)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs font-mono font-semibold">25 / 5</button>
+              <button onclick="TT.setPomoPreset(50,10)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs font-mono font-semibold">50 / 10</button>
+              <button onclick="TT.setPomoPreset(90,20)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs font-mono font-semibold">90 / 20</button>
+              <div class="flex items-center gap-1.5 text-xs">
+                <input type="number" id="pomoCustomWork" value="25" min="1" max="180" class="w-14 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-transparent font-mono text-center">
+                <span>/</span>
+                <input type="number" id="pomoCustomBreak" value="5" min="1" max="60" class="w-14 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-transparent font-mono text-center">
+                <button onclick="TT.setPomoPreset(+document.getElementById('pomoCustomWork').value, +document.getElementById('pomoCustomBreak').value)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/10 font-semibold">Đặt</button>
+              </div>
+            </div>
+            <div class="relative w-56 h-56 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" class="text-slate-100 dark:text-white/10" stroke-width="10"/>
+                <circle id="pomoRing" cx="100" cy="100" r="88" fill="none" stroke="#C8102E" stroke-width="10" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="pomoPhaseBadge" class="text-[11px] font-bold uppercase tracking-widest text-hust mb-1">TẬP TRUNG</span>
+                <span id="pomoDisplay" class="text-4xl font-bold font-mono tabular-nums">25:00</span>
+              </div>
+            </div>
+            <div class="mt-6 flex items-center gap-3">
+              <button onclick="TT.startPomo()" class="px-6 py-2.5 rounded-xl bg-hust hover:bg-hust-dark text-white text-sm font-semibold flex items-center gap-2"><i data-lucide="play" class="w-4 h-4"></i>Bắt đầu</button>
+              <button onclick="TT.pauseTimer()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold">Tạm dừng</button>
+              <button onclick="TT.resetPomo(true)" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold">Lưu & Đặt lại</button>
+            </div>
+          </div>
+
+          <div id="tpanel-stopwatch" class="tpanel hidden bg-white dark:bg-[#111622] rounded-2xl p-6 border border-slate-200 dark:border-white/10 space-y-5">
+            <div class="text-center"><div class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1">Bấm giờ đếm xuôi</div><div id="swDisplay" class="text-5xl font-bold font-mono tabular-nums">00:00:00</div></div>
+            <div class="flex flex-wrap justify-center gap-2.5">
+              <button onclick="TT.startStopwatch()" class="px-5 py-2.5 rounded-xl bg-hust text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="play" class="w-4 h-4"></i>Chạy</button>
+              <button onclick="TT.pauseTimer()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">Tạm dừng</button>
+              <button onclick="TT.saveStopwatchToLog()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="save" class="w-4 h-4"></i>Lưu phiên</button>
+              <button onclick="TT.resetStopwatch()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">Đặt lại</button>
+            </div>
+            <div class="max-w-xl mx-auto flex gap-2">
+              <input id="lapLabelInput" type="text" placeholder="Nhãn chặng (VD: Vẽ Schematic, Test PID)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs">
+              <button onclick="TT.recordLap()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">Ghi Chặng</button>
+            </div>
+            <div id="swLapList" class="max-w-xl mx-auto space-y-2"></div>
+          </div>
+
+          <div id="tpanel-countdown" class="tpanel hidden bg-white dark:bg-[#111622] rounded-2xl p-6 border border-slate-200 dark:border-white/10 flex flex-col items-center space-y-5">
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="TT.setCountdownPreset(15)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-mono font-semibold">15p</button>
+              <button onclick="TT.setCountdownPreset(30)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-mono font-semibold">30p</button>
+              <button onclick="TT.setCountdownPreset(45)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-mono font-semibold">45p</button>
+              <button onclick="TT.setCountdownPreset(60)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-mono font-semibold">60p</button>
+              <button onclick="TT.setCountdownPreset(90)" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 text-xs font-mono font-semibold">90p</button>
+            </div>
+            <div id="cdDisplay" class="text-5xl font-bold font-mono tabular-nums">45:00</div>
+            <div class="flex items-center gap-3">
+              <button onclick="TT.startCountdown()" class="px-6 py-2.5 rounded-xl bg-hust text-white text-sm font-semibold flex items-center gap-2"><i data-lucide="play" class="w-4 h-4"></i>Bắt đầu Sprint</button>
+              <button onclick="TT.pauseTimer()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold">Tạm dừng</button>
+              <button onclick="TT.resetCountdown(true)" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold">Lưu & Đặt lại</button>
+            </div>
+          </div>
+
+          <div id="tpanel-log" class="tpanel hidden bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h2 class="text-sm font-bold">Nhật ký Phiên Bấm giờ</h2><p id="sessionLogSummary" class="text-xs text-slate-500 mt-0.5"></p></div>
+              <button onclick="TT.exportSessionsCSV()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Xuất CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 dark:border-white/10 text-slate-500"><tr><th class="py-2 pr-3">Ngày</th><th class="py-2 pr-3">Công việc</th><th class="py-2 pr-3">Chế độ</th><th class="py-2 pr-3">Thời lượng</th><th class="py-2">Ghi chú</th></tr></thead>
+                <tbody id="sessionLogBody" class="divide-y divide-slate-100 dark:divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: OKR ==================== -->
+        <section id="tab-okr" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h1 class="text-xl font-bold tracking-tight">Mục tiêu OKR Đội nhóm & Cá nhân (SMART)</h1><p class="text-xs text-slate-500 mt-0.5">Đồng bộ giữa mục tiêu toàn đội và kết quả then chốt hàng tuần/tháng.</p></div>
+            <div class="flex items-center gap-2">
+              <button onclick="TT.openOkrModal('week', '', TT.isLeaderOrAdmin())" class="px-3 py-2 rounded-xl bg-hust text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Mục tiêu Tuần</button>
+              <button onclick="TT.openOkrModal('month', '', TT.isLeaderOrAdmin())" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Mục tiêu Tháng</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10"><h2 class="text-sm font-bold mb-3">Biểu đồ Tiến độ OKR (%)</h2><div class="h-52"><canvas id="okrBarChart"></canvas></div></div>
+          <div class="space-y-3"><div class="flex items-center justify-between"><h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Mục tiêu Tuần</h2><span id="weekLabel" class="text-xs font-mono text-slate-400"></span></div><div id="weeklyOkrList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div></div>
+          <div class="space-y-3"><div class="flex items-center justify-between"><h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Mục tiêu Tháng</h2><span id="monthLabel" class="text-xs font-mono text-slate-400"></span></div><div id="monthlyOkrList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div></div>
+        </section>
+
+        <!-- ==================== TAB 5: 5-MODE AI DIAGRAM STUDIO ==================== -->
+        <section id="tab-diagram" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">Studio Thiết kế Sơ đồ AI (5 Chế độ Chuyên nghiệp)</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mô tả ý tưởng bằng tiếng Việt để AI tự vẽ Sơ đồ Khối, Kiến trúc Phân tầng, Sơ đồ Tổ chức Đội, Bản đồ Tư duy hoặc Khung giờ.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="TT.applyDiagramTemplate(this.value); this.value='';" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#111622] text-xs font-semibold">
+                <option value="">+ Chọn mẫu chuyên nghiệp...</option>
+                <option value="live_org">★ Sơ đồ Tổ chức Đội (Dữ liệu thật)</option>
+                <option value="team_workflow">Quy trình Vận hành & Báo cáo Tối</option>
+                <option value="pcb">Thiết kế mạch PCB & DRV8833</option>
+                <option value="embedded">Kiến trúc Firmware STM32 & Robot</option>
+                <option value="math">Hệ thống Kiến thức Giải tích</option>
+              </select>
+              <button onclick="TT.exportDiagramSVG()" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">SVG</button>
+              <button onclick="TT.exportDiagramPNG()" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">PNG 2x</button>
+              <button onclick="TT.exportDiagramMermaid()" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">Copy Mermaid</button>
+            </div>
+          </div>
+
+          <!-- AI Diagram Architect Prompt Bar -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-4 border border-hust/30 flex flex-col sm:flex-row gap-2.5">
+            <input id="diagramAiPrompt" type="text" onkeydown="if(event.key==='Enter') TT.runAiDiagramArchitect();" placeholder="Nhập mô tả sơ đồ cần AI thiết kế (VD: Kiến trúc hệ thống IoT gồm Cảm biến -> ESP32 -> MQTT -> Server -> Web Dashboard KPI)..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs">
+            <button onclick="TT.runAiDiagramArchitect()" id="btnAiDiagramRun" class="px-4 py-2 rounded-xl bg-hust hover:bg-hust-dark text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI Thiết kế Sơ đồ
+            </button>
+          </div>
+
+          <!-- Mode Switcher & Zoom -->
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-3.5 border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <span class="text-xs font-semibold text-slate-500 shrink-0">Chủ đề:</span>
+              <input id="diagramTitleInput" onchange="TT.updateDiagramTitle(this.value)" type="text" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-bold">
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-white/5 p-1 rounded-xl overflow-x-auto">
+              <button onclick="TT.setDiagramMode('flowchart')" data-dmode="flowchart" class="dmode-btn">Sơ đồ Khối</button>
+              <button onclick="TT.setDiagramMode('architecture')" data-dmode="architecture" class="dmode-btn">Kiến trúc Tầng</button>
+              <button onclick="TT.setDiagramMode('orgchart')" data-dmode="orgchart" class="dmode-btn">Sơ đồ Tổ chức</button>
+              <button onclick="TT.setDiagramMode('mindmap')" data-dmode="mindmap" class="dmode-btn">Mindmap</button>
+              <button onclick="TT.setDiagramMode('timeblock')" data-dmode="timeblock" class="dmode-btn">Khung giờ</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="TT.setDiagramZoom(-0.1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-mono">-</button>
+              <span id="diagramZoomLabel" class="text-[11px] font-mono w-10 text-center">100%</span>
+              <button onclick="TT.setDiagramZoom(0.1)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-mono">+</button>
+              <button onclick="TT.openNodeModal()" class="ml-1 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">+ Khối</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 diagram-canvas-grid overflow-auto">
+              <div id="diagramSvgWrap" class="min-w-[660px]"></div>
+              <p class="text-[11px] text-slate-400 text-center mt-2">Nhấn trực tiếp vào bất kỳ khối nào trên sơ đồ để sửa thông số kỹ thuật, gán người phụ trách hoặc đổi trạng thái.</p>
+            </div>
+            <div class="lg:col-span-4 bg-white dark:bg-[#111622] rounded-2xl p-4 border border-slate-200 dark:border-white/10 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cấu trúc Khối (Sắp xếp thứ tự)</h3>
+              <div id="diagramNodeList" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: COMPREHENSIVE REVIEW ==================== -->
+        <section id="tab-review" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h1 class="text-xl font-bold tracking-tight">Đánh giá Toàn diện 5 Trụ cột</h1><p class="text-xs text-slate-500 mt-0.5">Chấm điểm 5 trụ cột cuối ngày và đồng bộ vào Báo cáo Tối + KPI cá nhân.</p></div>
+            <div class="flex items-center gap-2">
+              <button onclick="TT.switchTab('reports')" class="px-3.5 py-2 rounded-xl border border-hust/30 text-hust text-xs font-semibold">Sang Gửi Báo cáo Tối →</button>
+              <button onclick="TT.aiAdviseToday()" id="btnAiAdvise" class="px-4 py-2 rounded-xl bg-hust text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>AI Cố vấn phân tích hôm nay</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-5">
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><div class="text-[11px] text-slate-500">Khách quan</div><div id="revObjScore" class="text-xl font-bold font-mono text-blue-600 mt-1">0</div></div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/5"><div class="text-[11px] text-slate-500">5 Trụ cột</div><div id="revSubjScore" class="text-xl font-bold font-mono text-emerald-600 mt-1">0</div></div>
+                <div class="p-3 rounded-xl bg-hust/10 border border-hust/20"><div class="text-[11px] text-hust font-semibold">KPI Tổng</div><div id="revTotalScore" class="text-xl font-bold font-mono text-hust mt-1">0</div></div>
+              </div>
+              <div class="space-y-4" id="pillarSliders"></div>
+            </div>
+            <div class="lg:col-span-6 bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 flex flex-col">
+              <h2 class="text-sm font-bold mb-2">Biểu đồ Mạng nhện 5 Trụ cột</h2>
+              <div class="flex-1 min-h-[280px] flex items-center justify-center"><canvas id="reviewRadarChart"></canvas></div>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-hust"></i>Nhật ký Phản tư Có cấu trúc</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div><label class="block font-semibold mb-1.5">Thành tựu nổi bật hôm nay</label><textarea id="refWin" rows="2" onchange="TT.saveReflection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+              <div><label class="block font-semibold mb-1.5">Điểm nghẽn cần khắc phục</label><textarea id="refBlocker" rows="2" onchange="TT.saveReflection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+              <div><label class="block font-semibold mb-1.5">Bài học kỹ thuật / Quy trình</label><textarea id="refLesson" rows="2" onchange="TT.saveReflection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+              <div><label class="block font-semibold mb-1.5">Ưu tiên số 1 ngày mai</label><textarea id="refTomorrow" rows="2" onchange="TT.saveReflection()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+            </div>
+          </div>
+          <div id="aiAdvisorBox" class="hidden bg-white dark:bg-[#111622] rounded-2xl p-5 border border-hust/30 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-hust">Phân tích từ AI Cố vấn</h3><button onclick="TT.applyAiTomorrowTasks()" id="btnApplyAiTomorrow" class="hidden px-3 py-1.5 rounded-lg bg-hust text-white text-xs font-semibold">Áp dụng cho ngày mai</button></div>
+            <div id="aiAdvisorText" class="text-xs leading-relaxed whitespace-pre-line"></div>
+            <div id="aiAdvisorSuggested" class="space-y-1.5"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 7: ANALYTICS 14 DAYS ==================== -->
+        <section id="tab-analytics" class="tab-panel hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div><h1 class="text-xl font-bold tracking-tight">Phân tích & Báo cáo 14 ngày</h1><p class="text-xs text-slate-500 mt-0.5">Xu hướng KPI cá nhân, phân bổ thời gian và lưới chuyên cần 28 ngày.</p></div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button onclick="TT.printPDFReport()" class="px-3 py-2 rounded-xl bg-hust text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i>In / PDF</button>
+              <button onclick="TT.exportSummaryCSV()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>Xuất CSV</button>
+              <button onclick="TT.exportTeamSyncBundle()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Sao lưu JSON</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 print-break-inside-avoid"><h2 class="text-sm font-bold mb-3">1. Tiến độ (%) vs Điểm KPI (14 ngày)</h2><div class="h-64"><canvas id="anComboChart"></canvas></div></div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 print-break-inside-avoid"><h2 class="text-sm font-bold mb-3">2. Radar 5 Trụ cột: Hôm nay vs TB 7 ngày</h2><div class="h-64"><canvas id="anRadarChart"></canvas></div></div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 print-break-inside-avoid"><h2 class="text-sm font-bold mb-3">3. Phân bổ thời gian tập trung</h2><div class="h-64"><canvas id="anDoughnutChart"></canvas></div></div>
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 print-break-inside-avoid"><h2 class="text-sm font-bold mb-3">4. Giờ tập trung theo ngày</h2><div class="h-64"><canvas id="anHoursChart"></canvas></div></div>
+          </div>
+          <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 print-break-inside-avoid">
+            <h2 class="text-sm font-bold mb-3">Lưới Chuyên cần 28 ngày gần nhất</h2>
+            <div id="heatmapGrid" class="heatmap-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 8: AI, REMINDERS & SYSTEM SETTINGS ==================== -->
+        <section id="tab-settings" class="tab-panel hidden space-y-6">
+          <div><h1 class="text-xl font-bold tracking-tight">Cấu hình Gemini 4 AI, Báo cáo Tối, Cloud Sync & Nhắc nhở</h1><p class="text-xs text-slate-500 mt-0.5">Thiết lập trợ lý AI trực tuyến, hạn báo cáo tối toàn đội và đồng bộ dữ liệu đa thiết bị.</p></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Gemini 4 AI Config -->
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-hust/30 space-y-3.5 text-xs">
+              <h2 class="text-sm font-bold flex items-center gap-2 text-hust"><i data-lucide="sparkles" class="w-4 h-4"></i>Tích hợp Google Gemini 4 AI</h2>
+              <p class="text-slate-500 leading-relaxed">Hệ thống tự chạy AI thông minh cục bộ ngay cả khi không có API Key. Nhập khóa Gemini API (lưu an toàn chỉ trên máy bạn) để mở khóa trí tuệ Gemini 4 trực tuyến cho thiết kế sơ đồ, phân tách công việc & phân tích KPI.</p>
+              <div>
+                <label class="font-semibold block mb-1">Gemini API Key (Google AI Studio)</label>
+                <input id="aiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+              </div>
+              <div>
+                <label class="font-semibold block mb-1">Mô hình Gemini</label>
+                <select id="aiModelSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="TT.saveAiSettingsUI()" class="px-4 py-2 rounded-xl bg-hust text-white font-semibold">Lưu cấu hình AI</button>
+                <button onclick="TT.handleTestAiConnection()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Kiểm tra kết nối</button>
+              </div>
+              <div id="aiTestStatus" class="hidden"></div>
+            </div>
+
+            <!-- Admin / Team Rules Config -->
+            <div id="adminSettingsCard" class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-3.5 text-xs">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-hust"></i>Thiết lập Quản trị Đội & Báo cáo Tối</h2>
+              <div>
+                <label class="font-semibold block mb-1">Tên Đội / Nhóm</label>
+                <input id="setTeamName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="font-semibold block mb-1">Giờ nhắc báo cáo tối</label><input id="setReportRemind" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+                <div><label class="font-semibold block mb-1">Hạn chót báo cáo tối</label><input id="setReportDeadline" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 items-center">
+                <div><label class="font-semibold block mb-1">Mã Tham Gia Đội</label><input id="setInviteCode" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+                <label class="flex items-center gap-2 pt-4 cursor-pointer"><input id="setRequireApproval" type="checkbox" class="accent-[#C8102E]"> Yêu cầu Admin duyệt tài khoản mới</label>
+              </div>
+              <button onclick="TT.saveAdminSettingsUI()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold">Lưu quy định đội</button>
+            </div>
+
+            <!-- Reminders -->
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-hust"></i>Lịch nhắc cố định cá nhân</h2>
+                <button onclick="TT.requestNotifPermission()" class="text-xs font-semibold text-hust hover:underline">Bật thông báo trình duyệt</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="remTime" type="time" value="20:45" class="px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs font-mono">
+                <input id="remLabel" type="text" placeholder="Nội dung nhắc nhở..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs">
+                <button onclick="TT.addReminder()" class="px-3.5 py-2 rounded-xl bg-hust text-white text-xs font-semibold">Thêm</button>
+              </div>
+              <div id="reminderList" class="space-y-2"></div>
+              <div class="pt-3 border-t border-slate-100 dark:border-white/10">
+                <h3 class="text-xs font-semibold text-slate-500 mb-2">Nhắc nhở theo công việc hôm nay</h3>
+                <div id="taskReminderList" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Cloud Sync, Logo & Backup -->
+            <div class="bg-white dark:bg-[#111622] rounded-2xl p-5 border border-slate-200 dark:border-white/10 space-y-4 text-xs">
+              <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-hust"></i>Đồng bộ Đa thiết bị (Cloud Sync) & Dữ liệu</h2>
+              <div class="flex items-center justify-between">
+                <div><div class="font-semibold">Mục tiêu giờ tập trung / ngày</div><div class="text-[11px] text-slate-500">Dùng tính KPI hiệu suất tập trung</div></div>
+                <input id="settingFocusTarget" type="number" min="1" max="14" step="0.5" onchange="TT.updateFocusTarget(this.value)" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono text-center">
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-white/10 space-y-2">
+                <div class="font-semibold">Kết nối Cloud Realtime (Firebase RTDB JSON URL tùy chọn)</div>
+                <input id="cloudEndpointUrl" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com/teamtrack.json" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                <div class="flex gap-2">
+                  <input id="cloudAuthToken" type="password" placeholder="Auth Token (nếu có)..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono">
+                  <button onclick="TT.handleCloudPush()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-semibold">Đẩy lên Cloud</button>
+                  <button onclick="TT.handleCloudPull()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold">Kéo & Hợp nhất</button>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <label class="cursor-pointer block">
+                    <div id="settingsLogoSlot" class="w-8 h-12 rounded-[2px] overflow-hidden bg-white ring-1 ring-slate-200 dark:ring-white/10"></div>
+                    <input type="file" accept="image/*" onchange="TT.handleCustomLogoUpload(event)" class="hidden">
+                  </label>
+                  <div><div class="font-semibold">Logo Đội / Trường</div><div class="text-[11px] text-slate-500">Nhấn logo để tải ảnh tùy chỉnh</div></div>
+                </div>
+                <button onclick="TT.resetDefaultLogo()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-[11px] font-semibold">Logo HUST chuẩn</button>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap gap-2">
+                <button onclick="TT.exportTeamSyncBundle()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Sao lưu JSON</button>
+                <label class="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold cursor-pointer">Nhập / Hợp nhất JSON<input type="file" accept=".json" onchange="TT.importTeamSyncBundle(event)" class="hidden"></label>
+                <button onclick="TT.confirmResetDemo()" class="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 font-semibold">Khôi phục dữ liệu mẫu</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATION DRAWER ==================== -->
+  <div id="notifDrawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs" onclick="if(event.target===this) TT.toggleNotifDrawer(false)">
+    <div class="w-full max-w-md bg-white dark:bg-[#111622] h-full shadow-2xl border-l border-slate-200 dark:border-white/10 flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-hust"></i>Trung tâm Thông báo</h3>
+          <p class="text-[11px] text-slate-500">Báo cáo tối, công việc mới giao & cảnh báo điểm nghẽn</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="TT.handleMarkAllRead()" class="text-[11px] font-semibold text-hust hover:underline">Đọc tất cả</button>
+          <button onclick="TT.toggleNotifDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="notifDrawerList" class="flex-1 overflow-y-auto p-3.5 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SPOTLIGHT AI COMMAND PALETTE (Ctrl+K) ==================== -->
+  <div id="spotlightModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-14 sm:pt-20 px-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-2xl bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200 dark:border-white/10">
+        <i data-lucide="sparkles" class="w-5 h-5 text-hust shrink-0"></i>
+        <input id="aiCommandInput" type="text" onkeydown="if(event.key==='Enter') TT.runAiCommand();" placeholder="Ra lệnh AI (VD: Giao việc vẽ mạch cho Hợi 90p, Thiết kế sơ đồ kiến trúc IoT, Phân tích KPI đội...)" class="flex-1 bg-transparent text-sm focus:outline-none">
+        <button onclick="TT.toggleVoiceInput()" id="btnVoice" title="Nói tiếng Việt" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-slate-500"><i data-lucide="mic" class="w-4 h-4"></i></button>
+        <button onclick="TT.runAiCommand()" class="px-3.5 py-1.5 rounded-xl bg-hust text-white text-xs font-semibold">Thực thi</button>
+        <button onclick="TT.closeSpotlight()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lệnh mẫu 1 chạm</span>
+          <button onclick="TT.undoLastAction()" id="btnUndoAi" class="text-xs font-semibold text-hust hover:underline flex items-center gap-1 disabled:opacity-40" disabled><i data-lucide="undo-2" class="w-3.5 h-3.5"></i>Hoàn tác (<span id="undoCount">0</span>)</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="TT.quickAiCmd('Giao việc kiểm tra nguồn 3.3V cho Hợi hạn ngày mai trọng số 5 90p')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs">Giao việc cho Hợi</button>
+          <button onclick="TT.quickAiCmd('Thiết kế sơ đồ kiến trúc hệ thống IoT gồm Cảm biến, ESP32, MQTT, Server, Web KPI')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs">AI Vẽ sơ đồ IoT</button>
+          <button onclick="TT.quickAiCmd('Phân tích KPI và báo cáo tối toàn đội hôm nay')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs">Phân tích KPI đội</button>
+          <button onclick="TT.quickAiCmd('Quét lỗi chuyển đổi số và chuẩn hóa dữ liệu')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs">Quét lỗi chuyển đổi số</button>
+          <button onclick="TT.quickAiCmd('Bật Pomodoro 50 phút')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-hust/10 text-xs">Bật Pomodoro 50p</button>
+        </div>
+        <div id="aiResponseBox" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE ACCOUNT (ADMIN) ==================== -->
+  <div id="createAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Admin Tạo Tài khoản Thành viên</h3><button onclick="TT.closeModal('createAccountModal')" class="p-1 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div class="space-y-3">
+        <div><label class="font-semibold block mb-1">Họ và tên *</label><input id="newAccName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="font-semibold block mb-1">Username *</label><input id="newAccUser" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div><label class="font-semibold block mb-1">Mật khẩu khởi tạo</label><input id="newAccPass" type="text" value="123456" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+        </div>
+        <div><label class="font-semibold block mb-1">Email</label><input id="newAccEmail" type="email" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="font-semibold block mb-1">Vai trò</label><select id="newAccRole" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"><option value="member">Thành viên</option><option value="leader">Trưởng nhóm</option><option value="admin">Quản trị Admin</option></select></div>
+          <div><label class="font-semibold block mb-1">Phân nhóm</label><select id="newAccSquad" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select></div>
+        </div>
+        <div><label class="font-semibold block mb-1">Chức danh</label><input id="newAccTitle" type="text" placeholder="VD: Kỹ sư Cơ khí / AI" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="TT.closeModal('createAccountModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Hủy</button>
+        <button onclick="TT.saveNewAccountFromAdmin()" class="px-4 py-2 rounded-xl bg-hust text-white font-semibold">Tạo tài khoản</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MEMBER DEEP INSPECTOR ==================== -->
+  <div id="memberInspectorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-2xl bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-end mb-1"><button onclick="TT.closeModal('memberInspectorModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <div id="memberInspectorBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TASK EDITOR ==================== -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-lg bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between"><h3 id="taskModalTitle" class="text-base font-bold">Thêm công việc mới</h3><button onclick="TT.closeModal('taskModal')" class="p-1 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <input type="hidden" id="tEditId">
+      <div class="space-y-3">
+        <div><label class="font-semibold block mb-1">Tiêu đề công việc *</label><input id="tTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div><label class="font-semibold block mb-1">Danh mục</label><select id="tCat" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"><option value="work">Dự án / KT</option><option value="study">Học tập</option><option value="ops">Vận hành</option><option value="lang">Ngoại ngữ</option><option value="health">Sức khỏe</option></select></div>
+          <div><label class="font-semibold block mb-1">Trọng số (1–5)</label><input id="tWeight" type="number" min="1" max="5" value="3" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div><label class="font-semibold block mb-1">Dự kiến (VD: 1h30p)</label><input id="tEst" type="text" value="60" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1"><label class="font-semibold block mb-1">Hạn chót</label><input id="tDeadline" type="date" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div class="col-span-1"><label class="font-semibold block mb-1">Giờ nhắc</label><input id="tRemind" type="time" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div class="col-span-1"><label class="font-semibold block mb-1">OKR liên kết</label><select id="tOkrId" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select></div>
+        </div>
+        <div><label class="font-semibold block mb-1">Sản phẩm đầu ra</label><input id="tDeliverable" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div><label class="font-semibold block mb-1">Tiêu chí nghiệm thu (mỗi dòng 1 ý)</label><textarea id="tCriteria" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="TT.closeModal('taskModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Hủy</button>
+        <button onclick="TT.saveTaskFromModal()" class="px-4 py-2 rounded-xl bg-hust text-white font-semibold">Lưu công việc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: OKR EDITOR ==================== -->
+  <div id="okrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-lg bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 space-y-4 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between"><h3 id="okrModalTitle" class="text-base font-bold">Thêm Mục tiêu OKR</h3><button onclick="TT.closeModal('okrModal')" class="p-1 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <input type="hidden" id="oEditId"><input type="hidden" id="oScope" value="week">
+      <div class="space-y-3">
+        <label class="flex items-center gap-2 font-semibold text-hust cursor-pointer"><input id="oIsTeam" type="checkbox" class="accent-[#C8102E]"> Mục tiêu chung của Toàn đội (OKR Đội)</label>
+        <div><label class="font-semibold block mb-1">Tên mục tiêu SMART *</label><input id="oTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="font-semibold block mb-1">Danh mục</label><select id="oCat" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"><option value="work">Dự án / KT</option><option value="ops">Vận hành</option><option value="study">Học tập</option><option value="lang">Ngoại ngữ</option><option value="health">Sức khỏe</option></select></div>
+          <div><label class="font-semibold block mb-1">Hạn chót</label><input id="oDeadline" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div><label class="font-semibold block mb-1">Hiện tại</label><input id="oCurrent" type="number" value="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div><label class="font-semibold block mb-1">Mục tiêu</label><input id="oTarget" type="number" value="100" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+          <div><label class="font-semibold block mb-1">Đơn vị</label><input id="oUnit" type="text" value="%" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        </div>
+        <div><label class="font-semibold block mb-1">Sản phẩm bàn giao</label><input id="oDeliverable" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div><label class="font-semibold block mb-1">Key Results (mỗi dòng 1 ý)</label><textarea id="oKrs" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="TT.closeModal('okrModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Hủy</button>
+        <button onclick="TT.saveOkrFromModal()" class="px-4 py-2 rounded-xl bg-hust text-white font-semibold">Lưu Mục tiêu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIAGRAM NODE EDITOR ==================== -->
+  <div id="nodeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-md bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between"><h3 id="nodeModalTitle" class="text-base font-bold">Chỉnh sửa Khối Sơ đồ</h3><button onclick="TT.closeModal('nodeModal')" class="p-1 rounded-lg text-slate-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <input type="hidden" id="nEditId">
+      <div class="space-y-3">
+        <div><label class="font-semibold block mb-1">Tiêu đề khối *</label><input id="nTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+        <div><label class="font-semibold block mb-1">Nội dung kỹ thuật / Yêu cầu</label><textarea id="nDetail" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></textarea></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="font-semibold block mb-1">Phân tầng / Nhóm (Lane)</label><input id="nLane" type="text" placeholder="VD: Phần cứng, AI" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></div>
+          <div><label class="font-semibold block mb-1">Khung giờ / Nhãn</label><input id="nTime" type="text" value="08:00-09:30" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 font-mono"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="font-semibold block mb-1">Người phụ trách</label><select id="nOwnerId" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"></select></div>
+          <div><label class="font-semibold block mb-1">Trạng thái</label><select id="nStatus" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"><option value="todo">Chưa làm</option><option value="doing">Đang làm</option><option value="done">Hoàn tất</option></select></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="TT.deleteNodeFromModal()" id="btnDeleteNode" class="px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold">Xóa khối</button>
+        <div class="flex gap-2">
+          <button onclick="TT.closeModal('nodeModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">Hủy</button>
+          <button onclick="TT.saveNodeFromModal()" class="px-4 py-2 rounded-xl bg-hust text-white font-semibold">Lưu khối</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="w-full max-w-sm bg-white dark:bg-[#141A29] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold">Xác nhận</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="TT.closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">Hủy</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-hust text-white text-xs font-semibold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <!-- Modular Application Scripts (Standard defer tags — works cleanly on BOTH file:// and HTTPS!) -->
+  <script defer src="./js/constants.js"></script>
+  <script defer src="./js/digital-sanitizers.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/kpi-engine.js"></script>
+  <script defer src="./js/ai-engine.js"></script>
+  <script defer src="./js/diagram-studio.js"></script>
+  <script defer src="./js/ui-auth.js"></script>
+  <script defer src="./js/ui-admin.js"></script>
+  <script defer src="./js/ui-reports.js"></script>
+  <script defer src="./js/ui-personal.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>

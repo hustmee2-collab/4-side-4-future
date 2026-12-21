@@ -1,0 +1,20 @@
+{
+  "name": "HUST TeamTrack OS — Quản trị Đội nhóm, KPI & AI",
+  "short_name": "TeamTrack OS",
+  "description": "Hệ thống Quản trị Đội nhóm Chuyên nghiệp, Phân quyền Admin/Trưởng nhóm, Giao việc, Báo cáo Tối, Đánh giá KPI, Sơ đồ Chuyên môn & Trợ lý AI kế thừa từ HUST LifeTrack OS",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0F17",
+  "theme_color": "#C8102E",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
